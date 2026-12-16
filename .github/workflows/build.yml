@@ -16,16 +16,20 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      # Repoya TuncAI.zip yüklediysen otomatik açar; klasör olarak yüklediysen doğrudan kullanır.
-      - name: Projeyi hazirla
+      - name: Proje klasorunu bul
         run: |
           if [ -f TuncAI.zip ]; then
-            mkdir -p project
-            unzip -q -o TuncAI.zip -d project
-            echo "DIR=project" >> "$GITHUB_ENV"
-          else
-            echo "DIR=." >> "$GITHUB_ENV"
+            unzip -q -o TuncAI.zip -d unzipped
           fi
+          SETTINGS=$(find . -name settings.gradle.kts -not -path "*/.git/*" | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "HATA: settings.gradle.kts bulunamadi. Repo icerigi:"
+            find . -maxdepth 3 -not -path "*/.git*" | head -n 100
+            exit 1
+          fi
+          DIR=$(dirname "$SETTINGS")
+          echo "Proje klasoru: $DIR"
+          echo "DIR=$DIR" >> "$GITHUB_ENV"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
