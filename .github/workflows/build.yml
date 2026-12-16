@@ -18,9 +18,11 @@ jobs:
 
       - name: Proje klasorunu bul
         run: |
-          if [ -f TuncAI.zip ]; then
-            unzip -q -o TuncAI.zip -d unzipped
-          fi
+          for z in *.zip; do
+            [ -e "$z" ] || continue
+            echo "Zip aciliyor: $z"
+            unzip -q -o "$z" -d unzipped
+          done
           SETTINGS=$(find . -name settings.gradle.kts -not -path "*/.git/*" | head -n 1)
           if [ -z "$SETTINGS" ]; then
             echo "HATA: settings.gradle.kts bulunamadi. Repo icerigi:"
